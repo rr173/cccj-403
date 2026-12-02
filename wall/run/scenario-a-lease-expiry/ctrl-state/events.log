@@ -1,0 +1,52 @@
+{"active": {"since_tick": 0, "split": 40, "version": "V1"}, "event": "bootstrap", "tick": 0}
+{"event": "tick", "tick": 1}
+{"event": "tick", "tick": 2}
+{"event": "grant", "lease": {"expire_tick": 26, "grant_tick": 2, "interval_hi": 20, "interval_lo": 0, "lease_id": "L1", "node": "left", "split_at_grant": 40, "version": "V1"}}
+{"event": "grant", "lease": {"expire_tick": 12, "grant_tick": 2, "interval_hi": 40, "interval_lo": 20, "lease_id": "L2", "node": "left", "split_at_grant": 40, "version": "V1"}}
+{"event": "tick", "tick": 3}
+{"event": "tick", "tick": 4}
+{"event": "grant", "lease": {"expire_tick": 28, "grant_tick": 4, "interval_hi": 60, "interval_lo": 40, "lease_id": "L3", "node": "right", "split_at_grant": 40, "version": "V1"}}
+{"event": "tick", "tick": 5}
+{"event": "recalibrate", "pending": {"band": [35, 40], "new_version": "V2", "since_tick": 5, "split": 35}, "tick": 5}
+{"event": "tick", "tick": 6}
+{"event": "tick", "tick": 7}
+{"event": "tick", "tick": 8}
+{"event": "tick", "tick": 9}
+{"event": "tick", "tick": 10}
+{"event": "tick", "tick": 11}
+{"event": "tick", "tick": 12}
+{"event": "tick", "tick": 13}
+{"event": "tick", "tick": 14}
+{"active": {"since_tick": 14, "split": 35, "version": "V2"}, "band": [35, 40], "event": "cutover", "tick": 14}
+{"event": "tick", "tick": 15}
+{"event": "tick", "tick": 16}
+{"event": "tick", "tick": 17}
+{"event": "tick", "tick": 18}
+{"event": "tick", "tick": 19}
+{"event": "tick", "tick": 20}
+{"event": "tick", "tick": 21}
+{"event": "tick", "tick": 22}
+{"event": "tick", "tick": 23}
+{"event": "grant", "lease": {"expire_tick": 33, "grant_tick": 23, "interval_hi": 60, "interval_lo": 35, "lease_id": "L1", "node": "right", "split_at_grant": 35, "version": "V2"}}
+{"event": "tick", "tick": 24}
+{"event": "tick", "tick": 25}
+{"event": "tick", "tick": 26}
+{"event": "tick", "tick": 27}
+{"event": "tick", "tick": 28}
+{"event": "tick", "tick": 29}
+{"event": "tick", "tick": 30}
+{"event": "tick", "tick": 31}
+{"event": "tick", "tick": 32}
+{"event": "tick", "tick": 33}
+{"event": "tick", "tick": 34}
+{"event": "tick", "tick": 35}
+{"event": "tick", "tick": 36}
+{"event": "tick", "tick": 37}
+{"event": "tick", "tick": 38}
+{"event": "tick", "tick": 39}
+{"event": "tick", "tick": 40}
+{"event": "tick", "tick": 41}
+{"event": "tick", "tick": 42}
+{"event": "tick", "tick": 43}
+{"event": "tick", "tick": 44}
+{"event": "tick", "tick": 45}

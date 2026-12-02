@@ -1,0 +1,38 @@
+[
+  {
+    "at_tick": 9,
+    "blocking": [],
+    "in_band": true,
+    "interval": [
+      35,
+      40
+    ],
+    "leases": [],
+    "served_version": "V1",
+    "state": "PENDING",
+    "why": "证据登记后查询带内：L2 已 released，不再阻塞"
+  },
+  {
+    "at_tick": 9,
+    "blocking": [],
+    "in_band": false,
+    "interval": [
+      0,
+      20
+    ],
+    "leases": [
+      [
+        "L1",
+        "left",
+        "V1",
+        0,
+        20,
+        27,
+        false
+      ]
+    ],
+    "served_version": "V2",
+    "state": "STABLE",
+    "why": "带外仍 V1 资格在播"
+  }
+]

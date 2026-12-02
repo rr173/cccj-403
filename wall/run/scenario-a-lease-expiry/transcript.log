@@ -1,0 +1,87 @@
+
+==============================================================================
+场景 A：交界 40 -> 35，旧节点断网渲染，等待旧资格*到期*才切入
+[controller] listening on 127.0.0.1:19091 state=/workspace/wall/run/scenario-a-lease-expiry/ctrl-state/events.log tick=0.15s
+[right] tick=1 seq=0 SHOW=[-] SUPPRESSED=[-] link=up
+[left] tick=1 seq=0 SHOW=[-] SUPPRESSED=[-] link=up
+[right] tick=2 seq=0 SHOW=[-] SUPPRESSED=[-] link=up
+[left] tick=2 seq=0 SHOW=[-] SUPPRESSED=[-] link=up
+>>> t=2 左屏一次预取两个区间（同一请求，含相交与不相交带）：[0,20) 与带不相交给长租约(到期26)、[20,40) 与带相交给短租约(到期12)
+STATUS {"ok": true, "results": [{"accepted": true, "expire_tick": 26, "interval": [0, 20], "lease_id": "L1", "reused": false, "version": "V1"}, {"accepted": true, "expire_tick": 12, "interval": [20, 40], "lease_id": "L2", "reused": false, "version": "V1"}], "tick": 2}
+[right] tick=3 seq=0 SHOW=[-] SUPPRESSED=[-] link=up
+[left] tick=2 seq=1 SHOW=[[0, 20] vV1 lease=L1(until 26) | [20, 40] vV1 lease=L2(until 12)] SUPPRESSED=[-] link=up
+>>> t=3 右屏预取 [40,60)（V1 下归属右屏，与带不相交，到期27）
+STATUS {"ok": true, "results": [{"accepted": true, "expire_tick": 28, "interval": [40, 60], "lease_id": "L3", "reused": false, "version": "V1"}], "tick": 4}
+[right] tick=4 seq=1 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=3 seq=2 SHOW=[[0, 20] vV1 lease=L1(until 26) | [20, 40] vV1 lease=L2(until 12)] SUPPRESSED=[-] link=up
+[right] tick=5 seq=2 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=4 seq=3 SHOW=[[0, 20] vV1 lease=L1(until 26) | [20, 40] vV1 lease=L2(until 12)] SUPPRESSED=[-] link=up
+>>> t=5 管理员发起重校：split 40 -> 35，重划分带 = [35,40)
+>>> 左屏随即断网：只凭本地缓存与本地时钟渲染，不再联系控制端
+STATUS {"estimated_tick": 4, "offline": true, "ok": true}
+[right] tick=6 seq=3 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=5 seq=4 SHOW=[[0, 20] vV1 lease=L1(until 26) | [20, 40] vV1 lease=L2(until 12)] SUPPRESSED=[-] link=DOWN
+[right] tick=7 seq=4 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=6 seq=5 SHOW=[[0, 20] vV1 lease=L1(until 26) | [20, 40] vV1 lease=L2(until 12)] SUPPRESSED=[-] link=DOWN
+>>> t=8 旧资格尚未到期，管理员尝试确认切入 —— 必须被拒绝
+>>> 左屏离线期间重复请求已预取的旧坐标：离线，只能吃缓存，结论不变
+STATUS {"error": "offline: serve from cache only", "ok": false}
+[right] tick=8 seq=5 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=7 seq=6 SHOW=[[0, 20] vV1 lease=L1(until 26) | [20, 40] vV1 lease=L2(until 12)] SUPPRESSED=[-] link=DOWN
+>>> t=9 控制端重启：事件日志回放，PENDING/租约/时钟全部恢复
+[controller] listening on 127.0.0.1:19091 state=/workspace/wall/run/scenario-a-lease-expiry/ctrl-state/events.log tick=0.15s
+>>> t=10 左屏依旧断网，本地渲染：L2 未到期，带内外都还在播 V1
+>>> 等待 t=12：L2（覆盖带 [35,40)）到期；L1 因租约更长仍有效
+[right] tick=9 seq=6 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=8 seq=7 SHOW=[[0, 20] vV1 lease=L1(until 26) | [20, 40] vV1 lease=L2(until 12)] SUPPRESSED=[-] link=DOWN
+[right] tick=10 seq=7 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=9 seq=8 SHOW=[[0, 20] vV1 lease=L1(until 26) | [20, 40] vV1 lease=L2(until 12)] SUPPRESSED=[-] link=DOWN
+[right] tick=11 seq=8 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=10 seq=9 SHOW=[[0, 20] vV1 lease=L1(until 26) | [20, 40] vV1 lease=L2(until 12)] SUPPRESSED=[-] link=DOWN
+[right] tick=12 seq=9 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=11 seq=10 SHOW=[[0, 20] vV1 lease=L1(until 26) | [20, 40] vV1 lease=L2(until 12)] SUPPRESSED=[-] link=DOWN
+[right] tick=13 seq=10 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=12 seq=11 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[[20, 40]:L2] link=DOWN
+[right] tick=14 seq=11 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=13 seq=12 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[[20, 40]:L2] link=DOWN
+[right] tick=15 seq=12 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=14 seq=13 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[[20, 40]:L2] link=DOWN
+>>> 左屏恢复网络：重连对账。L2 已过期/失归属被栅栏，L1 带外保留
+STATUS {"active": {"since_tick": 14, "split": 35, "version": "V2"}, "fenced_bundles": [{"expired": true, "interval": [20, 40], "lease_id": "L2", "lost_owner": false, "stale_epoch": false}], "ok": true, "pending": null, "tick": 14}
+[right] tick=16 seq=13 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=14 seq=14 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[-] link=up
+[right] tick=17 seq=14 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=15 seq=15 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[-] link=up
+>>> 左屏用旧坐标 [20,40) 再请求：V2 下 owner=right，节点直接拒收
+[right] tick=18 seq=15 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+STATUS {"ok": true, "results": [{"accepted": false, "interval": [20, 40], "reason": "owner is right under V2"}], "tick": 17}
+[left] tick=17 seq=16 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[-] link=up
+[right] tick=19 seq=16 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=18 seq=17 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[-] link=up
+>>> 切入后控制端再次重启：V2 必须持久化，结论不变
+[controller] listening on 127.0.0.1:19091 state=/workspace/wall/run/scenario-a-lease-expiry/ctrl-state/events.log tick=0.15s
+[right] tick=20 seq=17 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=19 seq=18 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[-] link=up
+[right] tick=21 seq=18 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=20 seq=19 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[-] link=up
+[right] tick=22 seq=19 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=21 seq=20 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[-] link=up
+STATUS {"active": {"since_tick": 14, "split": 35, "version": "V2"}, "fenced_bundles": [], "ok": true, "pending": null, "tick": 20}
+[right] tick=23 seq=20 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=20 seq=21 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[-] link=up
+[right] tick=24 seq=21 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=21 seq=22 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[-] link=up
+>>> 右屏在重启恢复后预取新归属区 [35,60)（V2 束，覆盖重划分带）
+STATUS {"active": {"since_tick": 14, "split": 35, "version": "V2"}, "fenced_bundles": [], "ok": true, "pending": null, "tick": 22}
+[right] tick=22 seq=22 SHOW=[[40, 60] vV1 lease=L3(until 28)] SUPPRESSED=[-] link=up
+[left] tick=22 seq=23 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[-] link=up
+STATUS {"ok": true, "results": [{"accepted": true, "expire_tick": 33, "interval": [35, 60], "lease_id": "L1", "reused": false, "version": "V2"}], "tick": 23}
+[right] tick=23 seq=23 SHOW=[[35, 60] vV2 lease=L1(until 33)] SUPPRESSED=[-] link=up
+[left] tick=23 seq=24 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[-] link=up
+[right] tick=24 seq=24 SHOW=[[35, 60] vV2 lease=L1(until 33)] SUPPRESSED=[-] link=up
+[left] tick=24 seq=25 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[-] link=up
+[right] tick=25 seq=25 SHOW=[[35, 60] vV2 lease=L1(until 33)] SUPPRESSED=[-] link=up
+[left] tick=25 seq=26 SHOW=[[0, 20] vV1 lease=L1(until 26)] SUPPRESSED=[-] link=up
+
+==============================================================================
+场景 A 结束：全窗未停播；带内零双版本并存，切入严格晚于旧资格终止

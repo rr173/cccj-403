@@ -1,0 +1,256 @@
+[
+  {
+    "at_tick": 7,
+    "blocking": [
+      "L2"
+    ],
+    "in_band": false,
+    "interval": [
+      0,
+      20
+    ],
+    "leases": [
+      [
+        "L1",
+        "left",
+        "V1",
+        0,
+        20,
+        26,
+        false
+      ]
+    ],
+    "served_version": "V1",
+    "state": "PENDING",
+    "why": "未受影响区域（带外）"
+  },
+  {
+    "at_tick": 7,
+    "blocking": [
+      "L2"
+    ],
+    "in_band": false,
+    "interval": [
+      20,
+      35
+    ],
+    "leases": [
+      [
+        "L2",
+        "left",
+        "V1",
+        20,
+        40,
+        12,
+        false
+      ]
+    ],
+    "served_version": "V1",
+    "state": "PENDING",
+    "why": "左屏稳定区，与带不相交"
+  },
+  {
+    "at_tick": 7,
+    "blocking": [
+      "L2"
+    ],
+    "in_band": true,
+    "interval": [
+      35,
+      40
+    ],
+    "leases": [
+      [
+        "L2",
+        "left",
+        "V1",
+        20,
+        40,
+        12,
+        false
+      ]
+    ],
+    "served_version": "V1",
+    "state": "PENDING",
+    "why": "重划分带本体"
+  },
+  {
+    "at_tick": 7,
+    "blocking": [
+      "L2"
+    ],
+    "in_band": false,
+    "interval": [
+      40,
+      60
+    ],
+    "leases": [
+      [
+        "L3",
+        "right",
+        "V1",
+        40,
+        60,
+        28,
+        false
+      ]
+    ],
+    "served_version": "V1",
+    "state": "PENDING",
+    "why": "右屏区域，带外"
+  },
+  {
+    "at_tick": 8,
+    "blocking": [
+      "L2"
+    ],
+    "in_band": true,
+    "interval": [
+      35,
+      40
+    ],
+    "leases": [
+      [
+        "L2",
+        "left",
+        "V1",
+        20,
+        40,
+        12,
+        false
+      ]
+    ],
+    "served_version": "V1",
+    "state": "PENDING",
+    "why": "带内：仍服务 V1，L2 有效"
+  },
+  {
+    "at_tick": 8,
+    "blocking": [
+      "L2"
+    ],
+    "in_band": false,
+    "interval": [
+      0,
+      20
+    ],
+    "leases": [
+      [
+        "L1",
+        "left",
+        "V1",
+        0,
+        20,
+        26,
+        false
+      ]
+    ],
+    "served_version": "V1",
+    "state": "PENDING",
+    "why": "带外：L1 有效，整场未停播"
+  },
+  {
+    "at_tick": 14,
+    "blocking": [],
+    "in_band": true,
+    "interval": [
+      35,
+      40
+    ],
+    "leases": [],
+    "served_version": "V1",
+    "state": "PENDING",
+    "why": "L2 到期后查询带内：已无有效旧资格"
+  },
+  {
+    "at_tick": 14,
+    "blocking": [],
+    "in_band": false,
+    "interval": [
+      0,
+      20
+    ],
+    "leases": [
+      [
+        "L1",
+        "left",
+        "V1",
+        0,
+        20,
+        26,
+        false
+      ]
+    ],
+    "served_version": "V1",
+    "state": "PENDING",
+    "why": "L1 仍有效：未受影响的 0..20 列继续播，没有整场停播"
+  },
+  {
+    "at_tick": 26,
+    "blocking": [],
+    "in_band": false,
+    "interval": [
+      35,
+      40
+    ],
+    "leases": [
+      [
+        "L1",
+        "right",
+        "V2",
+        35,
+        60,
+        33,
+        false
+      ]
+    ],
+    "served_version": "V2",
+    "state": "STABLE",
+    "why": "重启后查询带内：V2"
+  },
+  {
+    "at_tick": 26,
+    "blocking": [],
+    "in_band": false,
+    "interval": [
+      0,
+      20
+    ],
+    "leases": [],
+    "served_version": "V2",
+    "state": "STABLE",
+    "why": "重启后查询带外：L1 仍在播 V1 画面直至其自身到期"
+  },
+  {
+    "at_tick": 26,
+    "blocking": [],
+    "in_band": false,
+    "interval": [
+      30,
+      45
+    ],
+    "leases": [
+      [
+        "L3",
+        "right",
+        "V1",
+        40,
+        60,
+        28,
+        false
+      ],
+      [
+        "L1",
+        "right",
+        "V2",
+        35,
+        60,
+        33,
+        false
+      ]
+    ],
+    "served_version": "V2",
+    "state": "STABLE",
+    "why": "跨带区间查询：服务版本 V2"
+  }
+]

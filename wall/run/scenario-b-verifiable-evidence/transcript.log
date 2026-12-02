@@ -1,0 +1,41 @@
+
+==============================================================================
+场景 B：节点在线，凭“结束显示的可核实证据”提前安全切入
+[controller] listening on 127.0.0.1:19091 state=/workspace/wall/run/scenario-b-verifiable-evidence/ctrl-state/events.log tick=0.15s
+[left] tick=1 seq=0 SHOW=[-] SUPPRESSED=[-] link=up
+[right] tick=1 seq=0 SHOW=[-] SUPPRESSED=[-] link=up
+[left] tick=2 seq=0 SHOW=[-] SUPPRESSED=[-] link=up
+[right] tick=2 seq=0 SHOW=[-] SUPPRESSED=[-] link=up
+STATUS {"ok": true, "results": [{"accepted": true, "expire_tick": 27, "interval": [0, 20], "lease_id": "L1", "reused": false, "version": "V1"}, {"accepted": true, "expire_tick": 27, "interval": [20, 40], "lease_id": "L2", "reused": false, "version": "V1"}], "tick": 2}
+[left] tick=2 seq=1 SHOW=[[0, 20] vV1 lease=L1(until 27) | [20, 40] vV1 lease=L2(until 27)] SUPPRESSED=[-] link=up
+[right] tick=3 seq=0 SHOW=[-] SUPPRESSED=[-] link=up
+STATUS {"ok": true, "results": [{"accepted": true, "expire_tick": 29, "interval": [40, 60], "lease_id": "L3", "reused": false, "version": "V1"}], "tick": 4}
+[left] tick=3 seq=2 SHOW=[[0, 20] vV1 lease=L1(until 27) | [20, 40] vV1 lease=L2(until 27)] SUPPRESSED=[-] link=up
+[right] tick=4 seq=1 SHOW=[[40, 60] vV1 lease=L3(until 29)] SUPPRESSED=[-] link=up
+[left] tick=4 seq=3 SHOW=[[0, 20] vV1 lease=L1(until 27) | [20, 40] vV1 lease=L2(until 27)] SUPPRESSED=[-] link=up
+[right] tick=5 seq=2 SHOW=[[40, 60] vV1 lease=L3(until 29)] SUPPRESSED=[-] link=up
+[left] tick=5 seq=4 SHOW=[[0, 20] vV1 lease=L1(until 27) | [20, 40] vV1 lease=L2(until 27)] SUPPRESSED=[-] link=up
+[right] tick=6 seq=3 SHOW=[[40, 60] vV1 lease=L3(until 29)] SUPPRESSED=[-] link=up
+[left] tick=6 seq=5 SHOW=[[0, 20] vV1 lease=L1(until 27) | [20, 40] vV1 lease=L2(until 27)] SUPPRESSED=[-] link=up
+[right] tick=7 seq=4 SHOW=[[40, 60] vV1 lease=L3(until 29)] SUPPRESSED=[-] link=up
+>>> 伪造证据必须被识破：错误令牌的 RELEASE 被拒绝
+>>> 左屏对带内资格 L2 上报可核实结束显示证据（租约令牌+末帧序号）
+STATUS {"active": {"since_tick": 0, "split": 40, "version": "V1"}, "evidence": {"last_render_seq": 9, "lease_id": "L2", "node": "left", "tick": 7, "token": "tok-L2"}, "ok": true, "pending": {"band": [35, 40], "new_version": "V2", "since_tick": 5, "split": 35}, "rid": 3, "tick": 7}
+[left] tick=7 seq=6 SHOW=[[0, 20] vV1 lease=L1(until 27)] SUPPRESSED=[-] link=up
+[right] tick=8 seq=5 SHOW=[[40, 60] vV1 lease=L3(until 29)] SUPPRESSED=[-] link=up
+[left] tick=8 seq=7 SHOW=[[0, 20] vV1 lease=L1(until 27)] SUPPRESSED=[-] link=up
+[right] tick=9 seq=6 SHOW=[[40, 60] vV1 lease=L3(until 29)] SUPPRESSED=[-] link=up
+>>> 重复提交同一份证据是幂等的，不会产生第二份结论
+>>> 带外 L1 不受影响：左屏 [0,20) 旧画面继续播
+>>> 左屏重连对账（GET_STATE）后再看本地状态：epoch=V2，缓存只剩带外 L1
+STATUS {"active": {"since_tick": 9, "split": 35, "version": "V2"}, "fenced_bundles": [], "ok": true, "pending": null, "tick": 9}
+[left] tick=9 seq=8 SHOW=[[0, 20] vV1 lease=L1(until 27)] SUPPRESSED=[-] link=up
+[right] tick=10 seq=7 SHOW=[[40, 60] vV1 lease=L3(until 29)] SUPPRESSED=[-] link=up
+[left] tick=10 seq=9 SHOW=[[0, 20] vV1 lease=L1(until 27)] SUPPRESSED=[-] link=up
+[right] tick=11 seq=8 SHOW=[[40, 60] vV1 lease=L3(until 29)] SUPPRESSED=[-] link=up
+STATUS {"cached": [{"expire_tick": 27, "interval": [0, 20], "lease_id": "L1", "version": "V1"}], "epoch": "V2", "estimated_tick": 10, "link": "up", "node": "left", "ok": true, "pending": null, "render_seq": 9, "split": 35}
+[left] tick=11 seq=10 SHOW=[[0, 20] vV1 lease=L1(until 27)] SUPPRESSED=[-] link=up
+[right] tick=12 seq=9 SHOW=[[40, 60] vV1 lease=L3(until 29)] SUPPRESSED=[-] link=up
+
+==============================================================================
+场景 B 结束：可核实证据驱动切入；伪造被拒、重复幂等、带外不停播
